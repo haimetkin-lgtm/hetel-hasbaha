@@ -5,6 +5,7 @@ import {
   fetchPlans, startSubscriptionCheckout, useSession, rememberNext,
   type Billing, type PlanKey, type PlanProducts, type PublicPlan,
 } from "@/lib/subscriptions";
+import TermsConsent from "@/components/TermsConsent";
 
 const BASE = "/hetel-hasbaha";
 const WA = "972523728828";
@@ -56,6 +57,7 @@ export default function SubscribePage() {
   const [busyPlan, setBusyPlan] = useState<PlanKey | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paymentFailed, setPaymentFailed] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
     fetchPlans().then(setPlans).catch(() => setLoadError(true));
@@ -69,6 +71,7 @@ export default function SubscribePage() {
       window.location.href = `${BASE}/login/`;
       return;
     }
+    if (!agreed) return;
     setBusyPlan(plan);
     try {
       window.location.href = await startSubscriptionCheckout(session.access_token, plan, products, billing);
@@ -158,10 +161,11 @@ export default function SubscribePage() {
                 ))}
               </ul>
 
+              {p.availability === "available" && session && <TermsConsent checked={agreed} onChange={setAgreed} />}
               {p.availability === "available" && (
                 <button
                   onClick={() => buy(p.key)}
-                  disabled={busyPlan !== null}
+                  disabled={busyPlan !== null || (!!session && !agreed)}
                   className="w-full bg-[#1e5a8a] text-white font-bold py-3 rounded-xl hover:bg-[#14364f] disabled:opacity-50 cursor-pointer disabled:cursor-default transition-colors"
                 >
                   {busyPlan === p.key ? "מעביר לתשלום..." : session ? "לרכישה" : "הרשמה ורכישה"}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import TermsConsent from "@/components/TermsConsent";
 import { supabase, supabaseConfigured, PRICE_TIERS, tierForDecisionsCount, startCheckout } from "@/lib/supabase";
 import { useSession, getMySubscriptions, usableForMachria, openSubscriberCheck, rememberNext, type MySubscription } from "@/lib/subscriptions";
 
@@ -16,6 +17,7 @@ export default function CheckPage() {
   const { session } = useSession();
   const [subscription, setSubscription] = useState<MySubscription | null>(null);
   const [subscribing, setSubscribing] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   useEffect(() => {
     if (!session) { setSubscription(null); return; }
     getMySubscriptions().then((list) => setSubscription(usableForMachria(list)));
@@ -92,7 +94,7 @@ export default function CheckPage() {
   }
 
   async function handlePay() {
-    if (lookup.state !== "found") return;
+    if (lookup.state !== "found" || !agreed) return;
     if (!contactPhone.trim() && !contactEmail.trim()) {
       setError("נא להזין טלפון או אימייל לקבלת הדוח");
       return;
@@ -260,9 +262,11 @@ export default function CheckPage() {
             </p>
           ) : null}
 
+          <TermsConsent checked={agreed} onChange={setAgreed} />
+
           <button
             onClick={handlePay}
-            disabled={submitting}
+            disabled={submitting || !agreed}
             className="w-full bg-[#1e5a8a] text-white font-bold py-3 rounded-lg hover:bg-[#14364f] disabled:opacity-50 cursor-pointer disabled:cursor-default"
           >
             {submitting ? "מעביר לתשלום..." : `המשך לתשלום · ${PRICE_TIERS[lookup.tier]} ₪`}
