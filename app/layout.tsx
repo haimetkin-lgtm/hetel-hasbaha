@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import SiteFooter from "@/components/SiteFooter";
 import SubscriberLinks from "@/components/SubscriberLinks";
 
 const SITE_ORIGIN = "https://haimetkin-lgtm.github.io";
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <br />
           © {new Date().getFullYear()} כל הזכויות שמורות · ט.ל.ח
         </footer>
+        <SiteFooter />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-B17W1PHK5B" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
